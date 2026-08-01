@@ -1,38 +1,27 @@
-import { RequestHandler } from "express";
+import { RequestHandler } from 'express';
 
-import * as services from "../services/newsService.js";
-import { parseNewsQuery } from "../utils/parseNewsQuery.js";
-
-export const getAllNewsController: RequestHandler = async (req, res, next) => {
-  try {
-    const { pagination, filters } = parseNewsQuery(req.query);
-    const result = await services.getAllNews({
-      ...pagination,
-      ...filters,
-    });
-
-    res.status(200).json(result);
-  } catch (err) {
-    next(err);
-  }
+export const getNewsController: RequestHandler = async (req, res) => {
+  const params = req.query;
 };
 
-export const createNewsController: RequestHandler = async (req, res, next) => {
-  try {
-    const result = await services.createNews(req.body);
-    res.status(200).json(result);
-  } catch (err) {
-    next(err);
-  }
+export const getNewsByIdController: RequestHandler = async (req, res) => {
+  const newsId = req.params.id;
 };
 
-export const deleteNewsController: RequestHandler = async (req, res, next) => {
-  try {
-    const newsId = req.params.newsId;
-    const result = await services.deleteNews(newsId);
+export const updateNewsController: RequestHandler = async (req, res) => {
+  const body = req.body;
+  const newsId = req.params.id;
+};
 
-    res.status(200).json(result);
-  } catch (err) {
-    next(err);
-  }
+export const resetNewsController: RequestHandler = async (req, res) => {
+  const body = req.body;
+  const newsId = req.params.id;
+};
+
+export const createNewsController: RequestHandler = async (req, res) => {
+  const body = req.body;
+};
+
+export const deleteNewsController: RequestHandler = async (req, res) => {
+  const newsId = req.params.id;
 };
