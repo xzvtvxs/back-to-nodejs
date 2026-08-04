@@ -10,7 +10,7 @@ import {
 
 export const getBooksController: RequestHandler = async (req, res) => {
   const filters = req.query;
-  const result = await getBooks();
+  const result = await getBooks(filters);
 
   return res.status(200).json(result);
 };

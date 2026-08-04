@@ -1,13 +1,35 @@
-import { News } from '../database/models/news.js';
+import { News, NewsCollection } from '../database/models/news.js';
 
-export const getNews = async () => {};
+export const getNews = async () => {
+  const result = await NewsCollection.find();
 
-export const getNewsById = async (id: string) => {};
+  return result;
+};
 
-export const updateNews = async (id: string, body: News) => {};
+export const getNewsById = async (id: string) => {
+  const result = await NewsCollection.findById(id);
 
-export const resetNews = async (id: string, body: News) => {};
+  return result;
+};
 
-export const createNews = async (body: News) => {};
+export const createNews = async (body: News) => {
+  const result = NewsCollection.create(body);
 
-export const deleteNews = async (id: string) => {};
+  return result;
+};
+
+export const updateNews = async (id: string, body: News) => {
+  const result = await NewsCollection.findByIdAndUpdate(id, body);
+};
+
+export const resetNews = async (id: string, body: News) => {
+  const result = await NewsCollection.findByIdAndUpdate(id, body);
+
+  return result;
+};
+
+export const deleteNews = async (id: string) => {
+  const result = await NewsCollection.findByIdAndDelete(id);
+
+  return result;
+};

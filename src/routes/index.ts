@@ -1,10 +1,9 @@
-import { Router } from "express";
-import authRouter from "./auth.js";
-import newsRouter from "./news.js";
+import { Router } from 'express';
+import carsRouter from './cars.js';
+import booksRouter from './books.js';
 
 const router = Router();
-
-router.use("/auth", authRouter);
-router.use("/news", newsRouter);
+router.use(carsRouter);
+router.use(booksRouter);
 
 export default router;
