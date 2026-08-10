@@ -23,7 +23,7 @@ export const getBooksSchema = {
     autor: Joi.string().message('must be a string'),
     ganre: Joi.string()
       .valid('horror', 'adventure', 'fantasy')
-      .message('must de a one is horror , adventure , fantasy'),
+      .message('must be a one is horror , adventure , fantasy'),
     isBestseller: Joi.boolean().message('must be a boolean'),
     isCurrenYear: Joi.boolean().message('must be a boolean'),
     page: Joi.number().message('must be a number'),

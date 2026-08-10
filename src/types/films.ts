@@ -4,7 +4,7 @@ export interface GetFilmsParams {
   descriptions?: string;
   year?: number;
   isCurrentYear?: boolean;
-  ganre?: string;
+  ganre?: 'horror' | 'adventure' | 'dramma' | 'crime';
   isBestSeller?: boolean;
   page?: number;
   perPage?: number;

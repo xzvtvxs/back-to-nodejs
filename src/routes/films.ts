@@ -7,19 +7,27 @@ import {
   resetFilmController,
   updateFilmController,
 } from '../controllers/filmsController.js';
+import { celebrate } from 'celebrate';
+import {
+  createFilmSchema,
+  filmIdParamSchema,
+  getFilmsSchema,
+  resetFilmSchema,
+  updateFilmSchema,
+} from '../validations/films.js';
 
 const router = Router();
 
-router.get('/films', getFilmsController);
+router.get('/films', celebrate(getFilmsSchema), getFilmsController);
 
-router.get('/films/:id', getFilmController);
+router.get('/films/:id', celebrate(filmIdParamSchema), getFilmController);
 
-router.post('/films', createFilmController);
+router.post('/films', celebrate(createFilmSchema), createFilmController);
 
-router.patch('/films/:id', updateFilmController);
+router.patch('/films/:id', celebrate(updateFilmSchema), updateFilmController);
 
-router.put('/films/:id', resetFilmController);
+router.put('/films/:id', celebrate(resetFilmSchema), resetFilmController);
 
-router.delete('/films/:id', deleteFilmController);
+router.delete('/films/:id', celebrate(filmIdParamSchema), deleteFilmController);
 
 export default router;
