@@ -1,4 +1,4 @@
-service: aws-node-express-api
+service: practice
 
 frameworkVersion: '4'
 
