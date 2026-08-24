@@ -10,12 +10,12 @@ const createToken = () => {
 };
 
 const createSession = async (userId: Types.ObjectId) => {
-  const accesToken = createToken();
+  const accessToken = createToken();
 
   const refreshToken = createToken();
 
   const body = {
-    accesToken: accesToken,
+    accessToken: accessToken,
     refreshToken: refreshToken,
     userId: userId,
   };
@@ -23,7 +23,7 @@ const createSession = async (userId: Types.ObjectId) => {
   const result = await SessionCollection.create(body);
 
   return {
-    accesToken,
+    accessToken,
     refreshToken,
   };
 };
@@ -66,4 +66,34 @@ export const login = async (body: LoginBody) => {
     tokens,
     user,
   };
+};
+
+export const refresh = async (refreshToken: string) => {
+  const session = await SessionCollection.findOne({
+    refreshToken,
+  });
+
+  if (!session) {
+    throw new Error('invalid credentials');
+  }
+
+  const userId = session.userId;
+
+  const tokens = await createSession(userId);
+
+  await session.deleteOne();
+
+  return tokens;
+};
+
+export const logout = async (accessToken: string) => {
+  const session = await SessionCollection.findOne({
+    accessToken,
+  });
+
+  if (!session) {
+    throw new Error('invalid credentials');
+  }
+
+  await session.deleteOne();
 };

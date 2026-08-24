@@ -7,6 +7,7 @@ import {
   resetBook,
   updateBook,
 } from '../services/booksService.js';
+import { UserDocument } from '../database/models/user.js';
 
 export const getBooksController: RequestHandler = async (req, res) => {
   const filters = req.query;
@@ -23,6 +24,8 @@ export const getBookController: RequestHandler = async (req, res) => {
 };
 
 export const createBookController: RequestHandler = async (req, res) => {
+  const user = req.user as UserDocument;
+
   const body = req.body;
   const result = await createBook(body);
 

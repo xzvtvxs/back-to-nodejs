@@ -15,6 +15,7 @@ import {
   resetBookSchema,
   updateBookSchema,
 } from '../validations/books.js';
+import { authentification } from '../middlewares/authentification.js';
 
 const router = Router();
 
@@ -22,7 +23,12 @@ router.get('/books', celebrate(getBooksSchema), getBooksController);
 
 router.get('/books/:id', celebrate(bookIdParamSchema), getBookController);
 
-router.post('/books', celebrate(createBookSchema), createBookController);
+router.post(
+  '/books',
+  celebrate(createBookSchema),
+  authentification,
+  createBookController,
+);
 
 router.patch('/books/:id', celebrate(updateBookSchema), updateBookController);
 
