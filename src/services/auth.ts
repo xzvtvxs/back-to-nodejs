@@ -4,6 +4,7 @@ import { LoginBody } from '../types/login.js';
 import crypto from 'crypto';
 import { Schema, Types } from 'mongoose';
 import { SessionCollection } from '../database/models/session.js';
+import { sendEmail } from './emailService.js';
 
 const createToken = () => {
   return crypto.randomBytes(64).toString('hex');
@@ -39,6 +40,10 @@ export const register = async (body: User) => {
   body.password = await bcrypt.hash(body.password as string, 4);
 
   const result = await UserCollection.create(body);
+
+  const code = crypto.randomBytes(64).toString('hex').slice(0, 6);
+
+  await sendEmail(body.login, 'подтверждение почты', code);
 
   return result;
 };

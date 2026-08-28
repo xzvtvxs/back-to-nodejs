@@ -14,3 +14,4 @@ export const MONGODB_URL = env('MONGODB_URL');
 export const MONGODB_DB = env('MONGODB_DB');
 export const BUCKET_NAME = env('FILES_BUCKET_NAME');
 export const AWS_REGION = 'us-east-1';
+export const FROM_EMAIL = env('SES_FROM_EMAIL');

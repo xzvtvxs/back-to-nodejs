@@ -17,6 +17,13 @@ const userSchema = new Schema({
     type: String,
     require: true,
   },
+  isConfirmed: {
+    type: Boolean,
+    default: false,
+  },
+  confirmedCode: {
+    type: String,
+  },
 });
 
 export type User = InferSchemaType<typeof userSchema>;

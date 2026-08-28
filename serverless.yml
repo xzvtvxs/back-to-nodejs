@@ -6,15 +6,33 @@ provider:
   name: aws
   runtime: nodejs22.x
   environment:
-    FILES_BUCKET_NAME: ${self:custom.filesBucketName}
+    SES_FROM_EMAIL: ${env:SES_FROM_EMAIL}
+    COGNITO_USER_POOL_ID:
+      Ref: CognitoUserPool
+    COGNITO_CLIENT_ID:
+      Ref: CognitoUserPoolClient
   iam:
     role:
       statements:
         - Effect: Allow
           Action:
-            - s3:PutObject
+            - cognito-idp:AdminAddUserToGroup
+            - cognito-idp:AdminDeleteUser
+            - cognito-idp:AdminDisableUser
+            - cognito-idp:AdminEnableUser
+            - cognito-idp:GlobalSignOut
           Resource:
-            - arn:aws:s3:::${self:custom.filesBucketName}/*
+            Fn::GetAtt:
+              - CognitoUserPool
+              - Arn
+      statements:
+        - Effect: Allow
+          Action:
+            - ses:SendEmail
+            - ses:SendRawEmail
+          Resource:
+            - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${env:SES_FROM_EMAIL}
+
 
 custom:
   filesBucketName: ${self:service}-${sls:stage}-${aws:accountId}-files
@@ -30,39 +48,79 @@ functions:
 
 resources:
   Resources:
-    FilesBucket:
-      Type: AWS::S3::Bucket
+    CognitoUserPool:
+      Type: AWS::Cognito::UserPool
       Properties:
-        BucketName: ${self:custom.filesBucketName}
-        PublicAccessBlockConfiguration:
-          BlockPublicAcls: false
-          BlockPublicPolicy: false
-          IgnorePublicAcls: false
-          RestrictPublicBuckets: false
-        CorsConfiguration:
-          CorsRules:
-            - AllowedOrigins:
-                - '*'
-              AllowedMethods:
-                - GET
-                - HEAD
-                - PUT
-              AllowedHeaders:
-                - '*'
-              ExposedHeaders:
-                - ETag
-              MaxAge: 3000
-    FilesBucketPolicy:
-      Type: AWS::S3::BucketPolicy
+        UserPoolName: ${self:service}-dev-user-pool
+        UsernameAttributes:
+          - email
+        AutoVerifiedAttributes:
+          - email
+        AccountRecoverySetting:
+          RecoveryMechanisms:
+            - Name: verified_email
+              Priority: 1
+        Policies:
+          PasswordPolicy:
+            MinimumLength: 8
+            RequireLowercase: true
+            RequireNumbers: true
+            RequireSymbols: true
+            RequireUppercase: true
+            TemporaryPasswordValidityDays: 7
+        Schema:
+          - Name: email
+            AttributeDataType: String
+            Mutable: true
+            Required: true
+        VerificationMessageTemplate:
+          DefaultEmailOption: CONFIRM_WITH_CODE
+
+    CognitoUserPoolClient:
+      Type: AWS::Cognito::UserPoolClient
       Properties:
-        Bucket: !Ref FilesBucket
-        PolicyDocument:
-          Version: '2012-10-17'
-          Statement:
-            - Sid: PublicReadFiles
-              Effect: Allow
-              Principal: '*'
-              Action:
-                - s3:GetObject
-              Resource:
-                - !Sub '${FilesBucket.Arn}/*'
+        ClientName: ${self:service}-dev-client
+        UserPoolId:
+          Ref: CognitoUserPool
+        GenerateSecret: false
+        ExplicitAuthFlows:
+          - ALLOW_USER_SRP_AUTH
+          - ALLOW_USER_PASSWORD_AUTH
+        PreventUserExistenceErrors: ENABLED
+        AccessTokenValidity: 1
+        IdTokenValidity: 1
+        RefreshTokenValidity: 30
+        TokenValidityUnits:
+          AccessToken: hours
+          IdToken: hours
+          RefreshToken: days
+        RefreshTokenRotation:
+          Feature: ENABLED
+          RetryGracePeriodSeconds: 10
+
+    CognitoUserGroupUser:
+      Type: AWS::Cognito::UserPoolGroup
+      Properties:
+        GroupName: user
+        UserPoolId:
+          Ref: CognitoUserPool
+
+    CognitoUserGroupAdmin:
+      Type: AWS::Cognito::UserPoolGroup
+      Properties:
+        GroupName: admin
+        UserPoolId:
+          Ref: CognitoUserPool
+
+    SesEmailIdentity:
+      Type: AWS::SES::EmailIdentity
+      Properties:
+        EmailIdentity: ${env:SES_FROM_EMAIL}
+
+  Outputs:
+    CognitoUserPoolId:
+      Value:
+        Ref: CognitoUserPool
+    CognitoUserPoolClientId:
+      Value:
+        Ref: CognitoUserPoolClient
